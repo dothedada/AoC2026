@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -68,9 +69,7 @@ func calculateDistances(waypoints string) map[travel]int {
 	return distances
 }
 
-func main() {
-	field := getSecuence("waypoints_pattern.txt")
-	program := getSecuence("challenge_a.txt")
+func getJourney(program, field string) int {
 	distances := calculateDistances(field)
 	journey := 0
 
@@ -81,5 +80,47 @@ func main() {
 		from = to
 	}
 
-	fmt.Printf("%d", journey)
+	return journey
+}
+
+func sortProgram(program, field string) string {
+	collected := make(map[string]int)
+
+	for i := range program {
+		if _, ok := collected[string(program[i])]; !ok {
+			collected[string(program[i])] = 0
+		}
+
+		collected[string(program[i])]++
+	}
+
+	waypoints := strings.Split(field, "")
+	head := waypoints[:1]
+	tail := waypoints[1:]
+	slices.Reverse(tail)
+	waypoints = append(head, tail...)
+
+	sorted := strings.Builder{}
+
+	for _, char := range waypoints {
+		amount, ok := collected[char]
+		if !ok {
+			continue
+		}
+		sorted.WriteString(strings.Repeat(char, amount))
+	}
+
+	return sorted.String()
+}
+
+func main() {
+	field := getSecuence("waypoints_pattern.txt")
+
+	program := getSecuence("challenge_a.txt")
+	journey := getJourney(program, field)
+
+	sortedProgram := sortProgram(program, field)
+	newJourney := getJourney(sortedProgram, field)
+
+	fmt.Printf("part 1: %d, part 2: %d\n", journey, newJourney)
 }
