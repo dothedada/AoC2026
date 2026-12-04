@@ -56,7 +56,6 @@ func getCodeIntruction(code string) string {
 		return slices.Collect(maps.Keys(codeUnits))[0]
 	default:
 		return ""
-
 	}
 }
 
